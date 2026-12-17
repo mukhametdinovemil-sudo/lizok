@@ -13,7 +13,7 @@
 :where(.screen.enter) .g-card:nth-child(3) { animation-delay: .14s; }
 :where(.screen.enter) .g-card:nth-child(4) { animation-delay: .21s; }
 @keyframes cardIn { from { opacity: 0; transform: scale(.7) rotate(-3deg); } }
-:where(.screen.enter) .tab-b.on span { animation: tabPop .5s ease; }
+:where(.screen.enter) .tab-b.on > span { animation: tabPop .5s ease; }
 @keyframes tabPop { 0% { transform: scale(.6); } 60% { transform: translateY(-5px) scale(1.28); } 100% { transform: translateY(-2px) scale(1.12); } }
 
 /* карточки игр: блик и покачивание значка */
@@ -31,9 +31,9 @@
 .g-sec { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 4px 4px -4px; font-size: 18px; }
 .g-sec small { font-size: 13px; color: var(--muted); font-weight: 700; text-align: right; }
 .g-card.wide { grid-column: span 2; min-height: 110px; }
-.gc9 { background: linear-gradient(160deg, #66d9e8, #22b8cf); }
-.gc10 { background: linear-gradient(160deg, #b197fc, #7048e8); }
-.gc11 { background: linear-gradient(160deg, #91a7ff, #5c7cfa 55%, #ff8fc0); }
+.gc9 { --tint:#d7f2ff; }
+.gc10 { --tint:#e4dfff; }
+.gc11 { --tint:#ffdeeb; }
 .cap-bar { display: flex; gap: 5px; justify-content: center; margin-top: -4px; }
 .cap-bar i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 15px; background: #fff; box-shadow: var(--shadow); filter: grayscale(1); opacity: .45; }
 .cap-bar i.on { filter: none; opacity: 1; animation: pop .5s backwards; }
@@ -259,4 +259,5 @@
 @media (prefers-reduced-motion: reduce) {
   :where(.screen.enter > *), :where(.screen.enter) .g-card { animation: none; }
   .g-card::after { display: none; }
+  .g-card .g-e, .sky-friend, .map-pinky, .mn-e, .w-hero img, .tab-b.on > span { animation:none; }
 }
