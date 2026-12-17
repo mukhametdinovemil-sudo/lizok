@@ -252,22 +252,22 @@ const GRADE_TEXT = {
 };
 const examTime = () => mmss(Math.round((Date.now() - P.startedAt) / 1000));
 function exam(tid) {
-  if (tid === 'kr' && typeof krExamIntro === 'function') return krExamIntro(); // «Контрольная как в школе» (kr.js)
+  if (typeof krExamIntro === 'function' && krExamIntro(tid)) return; // контрольные за полугодие: экран «что будет» (kr.js)
   if (tid && TOPICS.find(t => t.id === tid)) return examStart(tid);
   const last = id => S.exams.find(e => e.topic === id);
   const row = t => { const l = last(t.id); return `<button class="lesson-card" data-go="#exam/${t.id}"><div class="lc-num">${t.emoji}</div><div class="lc-body"><div class="lc-title">${t.title}</div><div class="lc-sub">${l ? `Последняя: ${dateRu(l.t)}` : 'Ещё не писала'}</div></div>${l ? `<b class="grade g${l.grade}">${l.grade}</b>` : ''}</button>`; };
   app.innerHTML = `<div class="screen">${header('📝 Пробная контрольная', '#learn')}
     ${mascotHTML('Как в школе: 10 заданий, без подсказок и с одной попыткой. В конце — оценка и совет, что повторить. За пятёрку — грамота!')}
-    ${TOPICS.some(t => t.kr) ? `<button class="lesson-card kr-exam" data-go="#exam/kr"><div class="lc-num">🏫</div><div class="lc-body"><div class="lc-title">Как в школе: за полугодие</div><div class="lc-sub">Диктант, задача, столбики, прямоугольник · 15 заданий</div></div>${last('kr') ? `<b class="grade g${last('kr').grade}">${last('kr').grade}</b>` : ''}</button>` : ''}
+    ${typeof krExamRows === 'function' ? `<div class="lessons">${krExamRows(last)}</div>` : ''}
     <div class="lessons">${TOPICS.filter(t => !t.extra && !t.kr).map(row).join('')}</div>
     <h2 class="sec extra-sec">⭐ Сверх учебника</h2>
     <div class="lessons">${TOPICS.filter(t => t.extra).map(row).join('')}</div></div>`;
 }
 function examStart(tid) {
   const t = TOPICS.find(x => x.id === tid);
-  const items = t.kr && typeof krExamItems === 'function' ? krExamItems() // как в школе: диктант, задача, столбики, прямоугольник (kr.js)
+  const items = t.kr && typeof krExamItems === 'function' ? krExamItems(tid) // как в школе: математика 15 заданий, русский 10 (kr.js)
     : [1, 1, 1, 2, 2, 2, 2, 3, 3, 3].map(level => { const L = U.pick(t.lessons); return { lessonId: L.id, level, gi: U.rnd(0, L.gens[level].length - 1) }; });
-  startSession({ mode: 'exam', title: 'Контрольная: ' + t.title, items, back: t.kr ? '#topic/kr' : '#exam', topicId: tid, results: [] });
+  startSession({ mode: 'exam', title: 'Контрольная: ' + t.title, items, back: t.kr ? '#topic/' + tid : '#exam', topicId: tid, results: [] });
   every(() => { const el = document.querySelector('.practice .top .pill'); if (el && P && P.mode === 'exam') el.textContent = '⏱ ' + examTime(); }, 1000);
 }
 function examFinish() {
@@ -289,10 +289,10 @@ function examFinish() {
     <div class="grade-big g${grade}">${grade}</div>
     ${mascotHTML(GRADE_TEXT[grade], grade >= 4 ? 'happy' : 'calm')}
     <div class="res-stats"><div><b>${ok} из ${total}</b><span>верно</span></div><div><b>${mmss(sec)}</b><span>время</span></div><div><b>+${bonus} ⭐</b><span>за оценку</span></div></div>
-    ${kr ? krPartsHTML(P.results, P.items) : ''}
+    ${typeof krPartsHTML === 'function' ? krPartsHTML(P.results, P.items) : ''}
     ${wrong.length ? `<div class="card left"><h3>Ошибки</h3>${wrong.map(r => `<div class="mist"><div>${U.esc(r.q)}</div><div>Твой ответ: <b class="bad">${U.esc(r.a)}</b> · Верно: <b class="good">${U.esc(r.r)}</b></div></div>`).join('')}</div>` : ''}
     ${Object.keys(weak).length ? `<div class="card left"><h3>Что повторить</h3>${Object.keys(weak).map(lid => `<button class="btn ghost wide" data-go="#lesson/${lid}">📖 ${LESSON_BY_ID[lid].title}</button>`).join('')}</div>` : ''}
-    <div class="nav-col"><button class="btn big wide" data-go="#exam/${P.topicId}">📝 Ещё одна контрольная</button><button class="btn ghost wide" data-go="${kr ? '#topic/kr' : '#exam'}">${kr ? 'К урокам острова' : 'К списку тем'}</button></div></div>`;
+    <div class="nav-col"><button class="btn big wide" data-go="#exam/${P.topicId}">📝 Ещё одна контрольная</button><button class="btn ghost wide" data-go="${tp.kr ? '#topic/' + P.topicId : '#exam'}">${tp.kr ? 'К урокам острова' : 'К списку тем'}</button></div></div>`;
   if (grade >= 4) confetti();
   if (newAw) later(() => celebrate('🏆', 'Новая грамота!', `За пятёрку в контрольной «${tp.title}». Посмотри её в разделе «Грамоты» 📜`), 1300);
 }
