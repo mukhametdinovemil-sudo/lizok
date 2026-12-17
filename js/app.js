@@ -15,6 +15,7 @@ const fresh = () => ({
   // helper.js: открывала ли помощницу, сколько вопросов задала, вопросы без ответа (для брата)
   helper: { seen: false, n: 0, log: [] },
   introDay: null, // день, когда показывали полную заставку (intro.js)
+  krOff: false, // kr.js: брат убрал «Контрольную за полугодие» с главной
 });
 let S;
 function load() {
@@ -139,6 +140,8 @@ function route() {
   if (!S.mascot) return welcome();
   const screens = { home, topic, lesson, practice, review, speed, stickers, parent, room, chest, balloons, teach, exam, awards, calendar, learn, games, pinky: pinkyHub, blocks, puzzles, jump };
   if (typeof NY_SCREENS !== 'undefined') Object.assign(screens, NY_SCREENS); // новогодние экраны (newyear.js)
+  if (typeof KR_SCREENS !== 'undefined') Object.assign(screens, KR_SCREENS); // шпаргалка к контрольной (kr.js)
+  if (typeof sayStop === 'function') sayStop(); // голос диктанта замолкает при переходе
   (screens[name] || home)(arg);
   if (typeof nyDecorate === 'function') nyDecorate(name); // снег, ёлка на главной, баннеры (newyear.js)
   const sc = app.firstElementChild;
@@ -196,7 +199,9 @@ function todayPlan() {
 function nextStep() {
   const rv = reviewKeys().length;
   if (rv >= 3) return { go: '#review', e: '🩹', title: 'Работа над ошибками', sub: `Исправим ${rv} ${U.plural(rv, 'ошибку', 'ошибки', 'ошибок')} — это быстро!` };
-  const cur = TOPICS.find(t => t.id === S.current), main = TOPICS.filter(t => !t.extra);
+  const kn = typeof krNext === 'function' ? krNext() : null; // сначала подготовка к контрольной (kr.js)
+  if (kn) return kn;
+  const cur = TOPICS.find(t => t.id === S.current), main = TOPICS.filter(t => !t.extra && !t.kr);
   const order = cur ? [cur, ...main.filter(t => t !== cur)] : main;
   const rec = l => S.lessons[l.id] || {};
   for (const t of order) {
@@ -219,6 +224,7 @@ function home() {
   app.innerHTML = `<div class="screen hub">
     <div class="today-top">${mascotHTML(`${greet}, Лизок! ${U.pick(['Чем займёмся?', 'Готова к приключениям?', 'Я по тебе скучала!', 'Вместе мы станем отличницей!'])}`)}<div class="pill">⭐ ${bal()}</div></div>
     <button class="continue" data-go="${st.go}"><span class="c-e">${st.e}</span><span class="c-body"><small>Продолжить</small><b>${st.title}</b><span>${st.sub}</span></span><span class="c-play">▶</span></button>
+    ${typeof krHomeCard === 'function' ? krHomeCard() : ''}
     <div class="card plan"><h3>План на сегодня ${all ? '✅' : ''}</h3>
       <div class="plan-row">${items.map(([e, t, done, go]) => `<button class="plan-i ${done ? 'done' : ''}" data-go="${go}"><span>${done ? '✅' : e}</span>${t}</button>`).join('')}</div>
       <p class="muted center">${all ? 'Всё выполнено! Ты умничка 💖' : 'Сделай все три дела — получишь +5 ⭐'}</p></div>
@@ -237,7 +243,7 @@ function home() {
 }
 // остров, где сейчас стоит помощник на карте
 function hereTopic() {
-  return TOPICS.find(t => t.id === S.current) || TOPICS.filter(t => !t.extra).find(t => t.lessons.some(l => !(S.lessons[l.id] || {}).runs)) || null;
+  return TOPICS.find(t => t.id === S.current) || TOPICS.filter(t => !t.extra && !t.kr).find(t => t.lessons.some(l => !(S.lessons[l.id] || {}).runs)) || null;
 }
 function mapHTML(list, gold) {
   const STEP = 132, X = [24, 50, 76, 50], here = hereTopic();
@@ -258,7 +264,8 @@ function learn() {
   app.innerHTML = `<div class="screen hub">${hubTop('🏝️ Учёба')}
     <div class="learn-btns"><button class="mini-card" data-go="#exam"><span>📝</span>Контрольная</button>
       <button class="mini-card" data-go="#review" ${rv ? '' : 'disabled'}><span>🩹</span>Ошибки${rv ? ` <em>${rv}</em>` : ''}</button></div>
-    ${mapHTML(TOPICS.filter(t => !t.extra), false)}
+    ${typeof krLearnBanner === 'function' ? krLearnBanner() : ''}
+    ${mapHTML(TOPICS.filter(t => !t.extra && !t.kr), false)}
     <h2 class="sec extra-sec">⭐ Сверх учебника — для пятёрки с плюсом</h2>
     <p class="muted extra-note">Этих тем нет в учебнике этого года. Они сложнее — попробуй, когда пройдёшь основные острова!</p>
     ${mapHTML(TOPICS.filter(t => t.extra), true)}
@@ -344,7 +351,7 @@ function topic(id) {
   if (!t || !t.lessons.length) return go('#home');
   if (!S.visited.includes(id)) { S.visited.push(id); save(); rocketTo(t); }
   app.innerHTML = `<div class="screen">${header(t.emoji + ' ' + t.title, '#learn')}
-    ${mascotHTML('В каждом уроке сначала короткая теория, потом задания. Звёздочки ставлю за ответы с первого раза!')}
+    ${mascotHTML(t.kr ? KR_MASCOT : 'В каждом уроке сначала короткая теория, потом задания. Звёздочки ставлю за ответы с первого раза!')}
     <div class="lessons">${t.lessons.map((l, i) => {
       const r = S.lessons[l.id] || {};
       return `<button class="lesson-card" data-go="#lesson/${l.id}">
@@ -352,7 +359,7 @@ function topic(id) {
         <div class="lc-body"><div class="lc-title">Урок ${i + 1}. ${l.title}</div>
         <div class="lc-sub">${r.runs ? `Пройден ${r.runs} ${U.plural(r.runs, 'раз', 'раза', 'раз')}` : 'Ещё не пройден'}</div></div>
         <div class="lc-stars">${starsHTML(r.best || 0)}</div></button>`;
-    }).join('')}</div></div>`;
+    }).join('')}</div>${t.kr ? krTopicExtras() : ''}</div>`;
 }
 
 // ═════════════ Урок: теория по карточкам ═════════════
@@ -428,7 +435,7 @@ function startSession(o) {
 }
 function showTask() {
   const it = P.items[P.pos];
-  P.task = genOf(it).fn();
+  P.task = genOf(it).fn(it.args); // args — только в «Контрольной как в школе» (kr.js)
   P.tries = 0; P.input = { a: '', b: '' }; P.field = 'a'; P.locked = false;
   drawTask();
 }
@@ -439,7 +446,7 @@ function ansText(t) {
   return t.answer;
 }
 function drawTask(msg) {
-  const t = P.task, it = P.items[P.pos], lv = LEVELS[it.level];
+  const t = P.task, it = P.items[P.pos], lv = it.tag || LEVELS[it.level]; // tag — часть «Контрольной как в школе»
   const pct = Math.round(100 * P.pos / P.items.length);
   let answer = '';
   if (t.type === 'num') {
@@ -466,8 +473,9 @@ function drawTask(msg) {
       <div class="pbar"><i style="width:${pct}%"></i><span>${P.pos + 1} / ${P.items.length}</span></div>
       <div class="pill">${P.mode === 'exam' ? '⏱ ' + examTime() : '⭐ ' + bal()}</div></header>
     <div class="card task">
-      <div class="lvl lvl${it.level}">${lv[0]} ${lv[1]}</div>
+      <div class="lvl ${it.tag ? 'lvlk' : 'lvl' + it.level}">${lv[0]} ${lv[1]}</div>
       <div class="q">${t.q}</div>
+      ${t.say && typeof canSay === 'function' && canSay() ? '<button class="say-btn" data-act="say">🔊 Послушать</button>' : ''}
       ${msg ? `<div class="retry">${mascot().e} ${msg}</div>` : ''}
       ${P.tries > 0 || P.showHint ? `<div class="hint">💡 ${t.hint}</div>` : ''}
     </div>
@@ -483,6 +491,7 @@ function onPracticeClick(e) {
   if (!b) return;
   const a = b.dataset.act;
   if (a === 'next') return nextTask();
+  if (a === 'say') { sayText(P.task.say); return; }
   if (a === 'sol') {
     b.replaceWith(Column.viewer(Column.model(P.task.sol)));
     return;
@@ -815,6 +824,7 @@ function parentDash() {
       <div id="io"></div></div>
     ${econAdmin()}
     ${typeof nyAdmin === 'function' ? nyAdmin() : ''}
+    ${typeof krAdmin === 'function' ? krAdmin() : ''}
     ${helperAdmin()}
     <div class="card"><h3>Настройки</h3>
       <button class="btn ghost wide" data-act="pin">Сменить ПИН-код</button>
@@ -825,7 +835,7 @@ function parentDash() {
     if (!b) return;
     const a = b.dataset.act, io = document.getElementById('io');
     if (prizeAction(a)) { if (a !== 'prize-set' || S.prize) parentDash(); return; }
-    if (econAction(a) || helperAction(a) || (typeof nyAction === 'function' && nyAction(a))) { parentDash(); return; }
+    if (econAction(a) || helperAction(a) || (typeof nyAction === 'function' && nyAction(a)) || (typeof krAction === 'function' && krAction(a))) { parentDash(); return; }
     if (a === 'cur') { S.current = b.dataset.t || null; save(); toast(S.current ? 'Тема отмечена 📌' : 'Отметка снята'); parentDash(); return; }
     if (a === 'export') {
       const code = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
