@@ -14,8 +14,6 @@ const JP_SKY = [ // [доля высоты, цвет вверху, цвет вн
 ];
 const JP_PLAT = { n: ['#ffa8cf', '#ff5fa2'], m: ['#d0bfff', '#9775fa'], b: ['#e9c9a8', '#c99b74'], v: ['#ffffff', '#ffe3ef'] };
 const JP_FONT = '900 18px ui-rounded, system-ui, sans-serif';
-const jpImg = new Image();
-jpImg.src = 'img/pinky.svg';
 let jpQuality = 0;   // 0 — лучшее качество; снижается само, если телефон не успевает
 const jpCache = { sc: 0, map: new Map(), sheet: null, ctx: null, cx: 0, cy: 0, rowH: 0 };
 const JP_SHEET = 512;   // сторона общего листа с картинками
@@ -129,7 +127,7 @@ function jpWarm(sc) {
 function jump() {
   const st = (S.gm.jump = S.gm.jump || { best: 0, runs: 0 });
   app.innerHTML = `<div class="screen">${header('🚀 Прыжки Пинки', '#games')}
-    <div class="jp-demo" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><img src="img/pinky.svg" alt=""></div>
+    <div class="jp-demo" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><img src="${Pinky.avatar(pinkyOutfit())}" alt=""></div>
     ${mascotHTML('Прыгай по облачкам всё выше! Розовые — обычные, сиреневые ездят, коричневые ломаются, а белые исчезают. Пружинка и ракета подбросят высоко!')}
     <div class="card g-rules"><b>🏆 Рекорд: ${U.fmt(st.best || 0)} м</b><span>⭐ +1 за ${JP.MILES.map(U.fmt).join(', ')} м</span>
       <span>${gameStarsLeft() ? `Сегодня из игр для отдыха можно получить ещё ${gameStarsLeft()} ⭐` : 'Звёзды из игр на сегодня собраны — играем для удовольствия'}</span></div>
@@ -206,14 +204,14 @@ function jumpRun() {
     x.fillStyle = g; jpRound(x, 0, 0, W + 20, 60, 16); x.fill();
   });
   let pinky = null;
-  const hat = (S.equip || {}).head && ITEM[S.equip.head] ? ITEM[S.equip.head].e : '';
+  const outfit = pinkyOutfit(), jpImg = new Image();
+  jpImg.src = Pinky.avatar(outfit);
   const getPinky = () => {
     if (pinky || !jpImg.complete) return pinky;
     try {
-      pinky = jpOnce(SC, 'pinky' + hat, () => jpSprite(PS + 12, PS + 28, SC, x => {
+      pinky = jpOnce(SC, 'pinky:' + Object.values(outfit).join(','), () => jpSprite(PS + 12, PS + 28, SC, x => {
         x.translate(PS / 2 + 6, PS + 24);
         x.drawImage(jpImg, -PS / 2, -PS, PS, PS);
-        if (hat) { x.font = '20px system-ui, sans-serif'; x.fillText(hat, 0, -PS - 2); }
       }));
     } catch (e) { /* картинка ещё не готова */ }
     return pinky;
