@@ -529,3 +529,25 @@ button.stat { font: inherit; color: inherit; }
   .expr { font-size: 26px; }
   .keypad button { height: 52px; }
 }
+
+/* ═════════════ Контрольная за полугодие (js\kr.js) ═════════════ */
+.kr-card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 22px;
+  background: linear-gradient(135deg, #fff, var(--lav-l)); border: 2px solid #d0bfff; box-shadow: var(--shadow); }
+.kr-card:active { transform: translateY(2px); }
+.kr-card .kr-e { font-size: 32px; width: 52px; height: 52px; display: grid; place-items: center; background: #fff; border-radius: 16px; flex: none; }
+.kr-card .kr-b { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.kr-card .kr-b > b { font-size: 18px; color: #5f3dc4; }
+.kr-card small { color: var(--muted); font-size: 13px; }
+.kr-card .grade, .kr-part .grade, .card p .grade { min-width: 22px; height: 22px; border-radius: 7px; font-size: 13px; padding: 0 5px; }
+.kr-card .kr-go { font-size: 28px; color: var(--lav); }
+.lesson-card.kr-exam { border: 2px solid var(--lav); }
+.lvl.lvlk { background: var(--lav-l); color: #5f3dc4; }
+.say-btn { display: block; margin: 8px auto 0; padding: 9px 18px; border-radius: 999px; background: var(--lav-l); color: #5f3dc4; font-weight: 800; font-size: 16px; box-shadow: 0 3px 0 #d0bfff; }
+.say-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #d0bfff; }
+.kr-part { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--bg2); }
+.kr-part b.good { color: var(--good); }
+.kr-part b.bad { color: var(--bad); }
+.kr-sheet table.cheat { font-size: 15px; }
+.kr-sheet table.cheat td { padding: 6px 4px; }
+.kr-sheet table.cheat td:last-child { white-space: nowrap; }
+.kr-sheet .link { margin-top: 4px; }
