@@ -11,6 +11,8 @@ const TOPICS = [
   { id: 't8', title: 'Скорость, время, расстояние', sub: 'Формулы S = v · t', emoji: '🚲', lessons: LESSONS_T8, extra: true },
   { id: 't10', title: 'Задачи на движение', sub: 'Навстречу, в разные стороны, вдогонку', emoji: '🚂', lessons: LESSONS_T10, extra: true },
   { id: 't9', title: 'Круглые числа и двузначные', sub: 'На 20, 300…, умножение на двузначное', emoji: '🎯', lessons: LESSONS_T9, extra: true },
+  // kr: true — подготовка к контрольной за полугодие (декабрь 2026): не на карте островов, свой баннер и экраны (js\kr.js)
+  { id: 'kr', title: 'Контрольная за полугодие', sub: 'Задача, столбики, периметр и площадь · диктант', emoji: '📝', lessons: LESSONS_KR, kr: true },
 ];
 const LESSON_BY_ID = {};
 TOPICS.forEach(t => t.lessons.forEach(l => { l.topic = t.id; LESSON_BY_ID[l.id] = l; }));
