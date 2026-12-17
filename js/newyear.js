@@ -215,10 +215,10 @@ function nyDecorate(name) {
   const cont = sc.querySelector(':scope > .continue');
   if (cont) cont.insertAdjacentHTML('afterend', nyHomeCard());
   const lb = sc.querySelector(':scope > .learn-btns');
-  if (lb) lb.insertAdjacentHTML('afterend', `<button class="ny-banner blue" data-go="#newyear">${nyFlakes(5)}<span class="nyb-e">🎄</span>
+  if (lb) lb.insertAdjacentHTML('afterend', `<button class="ny-banner blue" data-go="#newyear">${nyFlakes(5)}<span class="nyb-e">${Art.img('ny-tree')}</span>
     <span class="nyb-body"><b>Новогодний остров</b><small>Задачи про подарки, гирлянды и снежки. И календарь с окошками!</small></span><span class="nyb-go">›</span></button>`);
   const gs = name === 'games' && sc.querySelector(':scope > .g-sec');
-  if (gs) gs.insertAdjacentHTML('beforebegin', `<button class="ny-banner" data-go="#nygame">${nyFlakes(5)}<span class="nyb-e">🎁</span>
+  if (gs) gs.insertAdjacentHTML('beforebegin', `<button class="ny-banner" data-go="#nygame">${nyFlakes(5)}<span class="nyb-e">${Art.img('ny-gift')}</span>
     <span class="nyb-body"><b>Подарки — новогодняя игра</b><small>Лови подарок с верным ответом! ${((S.gm || {}).ny || {}).best ? `Рекорд: ${S.gm.ny.best}` : 'С примерами — даёт ⭐'}</small></span><span class="nyb-go">›</span></button>`);
 }
 function nyHomeCard() {
@@ -626,11 +626,10 @@ function nyLabel(val, sc) {
 }
 // Пинки в шапке с корзинкой; верхний край корзинки — на высоте 70 картинки
 function nyPinkySprite(sc) {
-  const pk = nyLoad('p', 'img/pinky.svg'), hat = nyLoad('h', 'img/ny-hat.svg');
+  const pk = nyLoad('p', Pinky.avatar({head:'ny-hat'}));
   if (!nyReady(pk)) return null;
   return nyCanvas(100, 108, sc, x => {
-    x.drawImage(pk, 15, 16, 70, 70);
-    if (nyReady(hat)) x.drawImage(hat, 30, 0, 40, 34);
+    x.drawImage(pk, 10, 0, 80, 80);
     x.fillStyle = '#ff8fc0';
     x.beginPath(); x.moveTo(8, 76); x.lineTo(92, 76); x.lineTo(82, 106); x.lineTo(18, 106); x.closePath(); x.fill();
     x.strokeStyle = '#ff5fa2'; x.lineWidth = 3;
@@ -640,9 +639,9 @@ function nyPinkySprite(sc) {
 }
 function nyGame() {
   const st = (S.gm.ny = S.gm.ny || { best: 0, runs: 0 });
-  nyLoad('p', 'img/pinky.svg'); nyLoad('h', 'img/ny-hat.svg');
+  nyLoad('p', Pinky.avatar({head:'ny-hat'}));
   app.innerHTML = `<div class="screen">${header('🎁 Подарки', '#games')}
-    <div class="nyg-demo" aria-hidden="true"><i>🎁</i><i>🎁</i><i>🎁</i><img src="img/pinky.svg" alt=""></div>
+    <div class="nyg-demo" aria-hidden="true"><i>🎁</i><i>🎁</i><i>🎁</i><img src="${Pinky.avatar({head:'ny-hat'})}" alt=""></div>
     ${mascotHTML('С неба падают подарки с числами, а наверху — пример. Двигай Пинки пальцем и лови подарок с правильным ответом! Не тот подарок или упущенный верный — минус сердечко.')}
     <div class="card g-rules"><b>🏆 Рекорд: ${st.best || 0} ${U.plural(st.best || 0, 'подарок', 'подарка', 'подарков')}</b><span>⭐ +1 за каждые ${NYG.EVERY} верных подарков</span>
       <span>Это игра с математикой: звёзды из неё не ограничены</span></div>
