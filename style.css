@@ -549,5 +549,21 @@ button.stat { font: inherit; color: inherit; }
 .kr-part b.bad { color: var(--bad); }
 .kr-sheet table.cheat { font-size: 15px; }
 .kr-sheet table.cheat td { padding: 6px 4px; }
-.kr-sheet table.cheat td:last-child { white-space: nowrap; }
+.kr-sheet table.ops td:last-child { white-space: nowrap; }
 .kr-sheet .link { margin-top: 4px; }
+.kr-card.kr-home { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px; }
+.kr-home .kr-head { font-weight: 800; color: #5f3dc4; font-size: 17px; padding: 0 4px; }
+.kr-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: #fff; border-radius: 16px; padding: 8px 10px; }
+.kr-row:active { transform: translateY(2px); }
+.kr-row .kr-e { width: 44px; height: 44px; font-size: 26px; background: var(--lav-l); }
+.kr-row .kr-b > b { font-size: 17px; }
+.rbig { display: block; font-size: 32px; text-align: center; margin-top: 8px; letter-spacing: .5px; }
+.rbig2 { display: block; font-size: 21px; text-align: center; margin-top: 8px; line-height: 1.4; }
+.rd-title { font-size: 24px; font-weight: 800; color: var(--pink-d); }
+.rd-big { font-size: 64px; font-weight: 900; color: #5f3dc4; line-height: 1.1; }
+.rd-big small { font-size: 20px; color: var(--muted); font-weight: 700; }
+.rd-text { font-size: 19px; line-height: 1.75; }
+.rd-hl { color: var(--pink-d); background: var(--bg2); border-radius: 5px; padding: 0 2px; }
+.rd-errs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.rd-errs .choice { padding: 12px 4px; }
+.card.center .say-btn { margin: 8px auto; }
