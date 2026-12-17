@@ -66,11 +66,11 @@ function krStatus(id) {
 }
 function krHomeCard() {
   if (S.krOff) return '';
-  return `<div class="kr-card kr-home"><div class="kr-head">📅 Контрольные за полугодие</div>
-    ${KR_SUBJ.map(s => `<button class="kr-row" data-go="#topic/${s.id}"><span class="kr-e">${s.e}</span><span class="kr-b"><b>${s.name}</b><small>${krStatus(s.id)}</small></span><span class="kr-go">›</span></button>`).join('')}</div>`;
+  return `<div class="kr-card kr-home"><div class="kr-head">Контрольные за полугодие</div>
+    ${KR_SUBJ.map(s => `<button class="kr-row" data-go="#topic/${s.id}"><span class="kr-e">${Art.img(s.id===KR_ID?'math':'russian')}</span><span class="kr-b"><b>${s.name}</b><small>${krStatus(s.id)}</small></span><span class="kr-go">›</span></button>`).join('')}</div>`;
 }
 function krLearnBanner() {
-  return KR_SUBJ.map(s => `<button class="kr-card" data-go="#topic/${s.id}"><span class="kr-e">${s.e}</span>
+  return KR_SUBJ.map(s => `<button class="kr-card" data-go="#topic/${s.id}"><span class="kr-e">${Art.img(s.id===KR_ID?'math':'russian')}</span>
     <span class="kr-b"><b>${krT(s.id).title}</b><small>${s.id === KR_ID ? 'Теория → задания → контрольная как в школе' : 'Правила → задания → диктант на слух'}</small><small>${krStatus(s.id)}</small></span><span class="kr-go">›</span></button>`).join('');
 }
 function krMascot(t) {
