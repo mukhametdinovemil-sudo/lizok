@@ -3,8 +3,8 @@
 
 /* фон: сверху зимняя голубизна */
 body.ny::before {
-  background-image: url("img/bg-tile.svg"), linear-gradient(180deg, #dbe7ff 0, rgba(255, 240, 246, 0) 360px), radial-gradient(circle at 100% 30%, #f3e8ff 0, transparent 35%);
-  background-size: 200px 200px, auto, auto;
+  background-image: radial-gradient(ellipse at 0 0, #dbeaff, transparent 44%), linear-gradient(#e4deff, #faf6ff 60%, #ffebf3);
+  background-size: auto, auto;
 }
 
 /* снег за содержимым: 18 снежинок, каждая двигается только через transform */
@@ -19,10 +19,6 @@ body:not(.ny) .ny-snow, .ny-quiet .ny-snow { display: none; }
 .ny .screen.hub::before, .ny-hub::before { content: ''; display: block; flex: none; height: 26px; margin: -6px -14px -8px;
   background: url("img/ny-garland.svg") repeat-x 0 0 / 130px 26px; pointer-events: none; }
 
-/* ёлочка вместо звезды на вкладке «Сегодня» */
-.ny .tab-b[data-go="#home"] span { font-size: 0; }
-.ny .tab-b[data-go="#home"] span::before { content: '🎄'; font-size: 24px; }
-
 /* снежная шапка на кнопке «Продолжить» */
 .ny .continue { position: relative; }
 .ny .continue::before { content: ''; position: absolute; left: 14px; right: 14px; top: -8px; height: 14px; pointer-events: none;
@@ -31,9 +27,6 @@ body:not(.ny) .ny-snow, .ny-quiet .ny-snow { display: none; }
 
 /* в магазине 4 вкладки — буквы чуть мельче */
 .tabs.four .tab { font-size: 13px; padding: 10px 2px; }
-
-/* шапка Пинки (если на голове ничего не надето) */
-.pinky img.ny-hat { position: absolute; width: 58%; height: auto; top: -19%; left: 50%; transform: translateX(-50%) rotate(-6deg); pointer-events: none; }
 
 /* снежинки внутри тёмных карточек */
 .ny-flakes { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
@@ -54,23 +47,24 @@ body:not(.ny) .ny-snow, .ny-quiet .ny-snow { display: none; }
 
 /* карточка на главной */
 .ny-home { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px 14px 8px 6px; border-radius: 24px; color: #fff; overflow: hidden;
-  background: radial-gradient(circle at 85% 0%, rgba(255, 255, 255, .16), transparent 35%), linear-gradient(150deg, #1b1f5a, #3b2a8f 65%, #7048e8); box-shadow: 0 8px 22px rgba(59, 42, 143, .35); }
+  background: radial-gradient(circle at 85% 0%, rgba(255, 255, 255, .16), transparent 35%), linear-gradient(130deg, #3e448e, #7452bc); box-shadow:var(--shadow); }
 .ny-home:active { transform: scale(.98); }
 .ny-home .ny-flakes { --h: 150px; }
-.ny-home .ny-tree { width: 80px; height: 100px; flex: none; position: relative; z-index: 1; }
+.ny-home .ny-tree { width: 63px; height: 77px; flex: none; position: relative; z-index: 1; }
 .nyh-body { flex: 1; display: flex; flex-direction: column; position: relative; z-index: 1; }
 .nyh-body small { font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; opacity: .85; }
-.nyh-body b { font-size: 26px; line-height: 1.15; }
+.nyh-body b { font-size: 22px; line-height: 1.15; }
 .nyh-body span { font-size: 14px; opacity: .95; }
 .ny-home em { position: absolute; top: 10px; right: 12px; z-index: 2; background: #ff6b6b; color: #fff; font-style: normal; font-weight: 900; border-radius: 999px; min-width: 26px; padding: 2px 8px; text-align: center; animation: nyBeat 1.2s ease-in-out infinite; }
 @keyframes nyBeat { 50% { transform: scale(1.18); } }
 
 /* баннеры в «Учёбе» и «Играх» */
 .ny-banner { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px; border-radius: 22px; color: #fff; overflow: hidden;
-  background: linear-gradient(140deg, #e03131, #ff6b6b 60%, #ff8fab); box-shadow: 0 8px 20px rgba(224, 49, 49, .28); }
-.ny-banner.blue { background: linear-gradient(140deg, #1b1f5a, #3b2a8f 60%, #7048e8); box-shadow: 0 8px 20px rgba(59, 42, 143, .3); }
+  background: linear-gradient(135deg, #aa3259, #bb4176); box-shadow:var(--shadow); }
+.ny-banner.blue { background:linear-gradient(140deg,#3e448e,#7452bc); box-shadow:var(--shadow); }
 .ny-banner:active { transform: scale(.98); }
 .ny-banner .ny-flakes { --h: 120px; }
+.nyb-e img { width:54px; height:54px; object-fit:contain; display:block; }
 .nyb-e { font-size: 40px; flex: none; position: relative; z-index: 1; animation: floaty 3s ease-in-out infinite; }
 .nyb-body { flex: 1; display: flex; flex-direction: column; position: relative; z-index: 1; }
 .nyb-body b { font-size: 18px; }
