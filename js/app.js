@@ -15,7 +15,8 @@ const fresh = () => ({
   // helper.js: открывала ли помощницу, сколько вопросов задала, вопросы без ответа (для брата)
   helper: { seen: false, n: 0, log: [] },
   introDay: null, // день, когда показывали полную заставку (intro.js)
-  krOff: false, // kr.js: брат убрал «Контрольную за полугодие» с главной
+  krOff: false, // kr.js: брат убрал «Контрольные за полугодие» с главной
+  ruDict: [], // kr.js: диктанты на слух по русскому { t, id, title, err, grade }
 });
 let S;
 function load() {
@@ -351,7 +352,7 @@ function topic(id) {
   if (!t || !t.lessons.length) return go('#home');
   if (!S.visited.includes(id)) { S.visited.push(id); save(); rocketTo(t); }
   app.innerHTML = `<div class="screen">${header(t.emoji + ' ' + t.title, '#learn')}
-    ${mascotHTML(t.kr ? KR_MASCOT : 'В каждом уроке сначала короткая теория, потом задания. Звёздочки ставлю за ответы с первого раза!')}
+    ${mascotHTML(t.kr ? krMascot(t) : 'В каждом уроке сначала короткая теория, потом задания. Звёздочки ставлю за ответы с первого раза!')}
     <div class="lessons">${t.lessons.map((l, i) => {
       const r = S.lessons[l.id] || {};
       return `<button class="lesson-card" data-go="#lesson/${l.id}">
@@ -359,7 +360,7 @@ function topic(id) {
         <div class="lc-body"><div class="lc-title">Урок ${i + 1}. ${l.title}</div>
         <div class="lc-sub">${r.runs ? `Пройден ${r.runs} ${U.plural(r.runs, 'раз', 'раза', 'раз')}` : 'Ещё не пройден'}</div></div>
         <div class="lc-stars">${starsHTML(r.best || 0)}</div></button>`;
-    }).join('')}</div>${t.kr ? krTopicExtras() : ''}</div>`;
+    }).join('')}</div>${t.kr ? krTopicExtras(t) : ''}</div>`;
 }
 
 // ═════════════ Урок: теория по карточкам ═════════════
