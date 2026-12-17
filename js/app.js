@@ -26,10 +26,10 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e
 function day() { const k = U.today(); return S.days[k] || (S.days[k] = { sec: 0, tasks: 0, ok: 0 }); }
 
 const MASCOTS = {
-  cat: { e: '🐱', name: 'Мурка', who: 'котёнок' },
-  uni: { e: '🦄', name: 'Искорка', who: 'единорожка' },
-  bunny: { e: '🐰', name: 'Пушинка', who: 'зайка' },
-  pinky: { e: '<img class="m-img" src="img/pinky.svg" alt="Пинки">', name: 'Пинки', who: 'инопланетянка' },
+  cat: { e: Art.img('cat','m-img'), name: 'Мурка', who: 'котёнок' },
+  uni: { e: Art.img('uni','m-img'), name: 'Искорка', who: 'единорожка' },
+  bunny: { e: Art.img('bunny-face','m-img'), name: 'Пушинка', who: 'зайка' },
+  pinky: { get e() { return pinkyHTML('mini'); }, name: 'Пинки', who: 'инопланетянка' },
 };
 const twoPart = t => t.type === 'rem' || t.type === 'pair';
 const PRAISE = ['Умница, Лизок!', 'Верно! Так держать!', 'Отлично!', 'Супер, Лизок!', 'Ты молодец!', 'Правильно! 💖', 'Вот это да!', 'Блестяще!', 'Ты настоящая отличница!'];
@@ -96,7 +96,7 @@ function confetti() {
   setTimeout(() => cv.remove(), 3800);
 }
 function mascotHTML(text, mood = '') {
-  const face = S.mascot === 'pinky' ? pinkyHTML('mini') : mascot().e;
+  const face = mascotFace();
   const sparks = mood === 'happy' ? '<i class="sp sp1">✨</i><i class="sp sp2">💖</i><i class="sp sp3">✨</i>' : '';
   return `<div class="mascot ${mood}"><div class="m-face">${face}${sparks}</div><div class="bubble">${text}</div></div>`;
 }
@@ -158,9 +158,9 @@ document.addEventListener('click', e => {
 // ═════════════ Приветствие: выбор помощника ═════════════
 function welcome() {
   app.innerHTML = `<div class="screen welcome">
-    <div class="w-hero">👋</div>
+    <div class="w-hero">${Art.img('home')}</div>
     <h1>Привет, Лизок!</h1>
-    <p class="w-text">Здесь мы будем учить математику — понятно, интересно и с наградами. Выбери себе помощника, который будет подсказывать и хвалить тебя:</p>
+    <p class="w-text">Выбери помощника. Вместе вы будете решать задачи, собирать звёзды и открывать острова!</p>
     <div class="w-choices four">
       ${Object.entries(MASCOTS).map(([k, m]) => `<button class="w-card" data-act="pick" data-m="${k}"><span>${m.e}</span><b>${m.name}</b><small>${m.who}</small></button>`).join('')}
     </div></div>`;
@@ -181,15 +181,15 @@ function topicProgress(t) {
   return { got, max: t.lessons.length * 3 };
 }
 // ═════════════ Нижнее меню и разделы ═════════════
-const TABS = [['home', '⭐', 'Сегодня'], ['learn', '🏝️', 'Учёба'], ['games', '🎮', 'Игры'], ['pinky', '🏠', 'Пинки']];
+const TABS = [['home', 'Сегодня'], ['learn', 'Учёба'], ['games', 'Игры'], ['pinky', 'Пинки']];
 function tabbar(active) {
   const dot = { games: chestReady() || S.tokens > 0 };
-  return `<nav class="tabbar">${TABS.map(([id, e, t]) => `<button class="tab-b ${id === active ? 'on' : ''}" data-go="#${id}"><span>${e}</span>${t}${dot[id] ? '<i></i>' : ''}</button>`).join('')}
+  return `<nav class="tabbar">${TABS.map(([id, t]) => `<button class="tab-b ${id === active ? 'on' : ''}" data-go="#${id}" ${id===active?'aria-current="page"':''}><span>${id==='pinky' ? pinkyHTML('mini') : Art.img(id)}</span>${t}${dot[id] ? '<i></i>' : ''}</button>`).join('')}
     <button class="tab-b" data-helper="hub"><span><img class="m-img" src="${HELPER.img}" alt=""></span>${HELPER.name}${S.helper.seen ? '' : '<i></i>'}</button></nav>`;
 }
 const hubTop = title => `<header class="top"><div class="top-title left">${title}</div><div class="pill">⭐ ${bal()}</div></header>`;
 const gcard = (go, e, t, s, badge, cls) => `<button class="g-card ${cls}" data-go="${go}"><span class="g-e">${e}</span><b>${t}</b><small>${s}</small>${badge ? `<em>${badge}</em>` : ''}</button>`;
-const mascotFace = () => (S.mascot === 'pinky' ? pinkyHTML('mini') : mascot().e);
+const mascotFace = () => mascot().e;
 
 // план на сегодня: урок, сундучок, тренажёр
 function todayPlan() {
@@ -220,15 +220,17 @@ function nextStep() {
 function home() {
   const hr = new Date().getHours(), greet = hr < 12 ? 'Доброе утро' : hr < 18 ? 'Привет' : 'Добрый вечер';
   const st = nextStep(), plan = todayPlan(), streak = calcStreak();
-  const items = [['📖', 'Урок', plan.lesson, st.go], ['🎁', 'Сундучок', !chestReady(), '#chest'], ['⚡', 'Тренажёр', plan.speed, '#speed']];
+  const items = [['learn', 'Урок', plan.lesson, st.go], ['chest', 'Сундучок', !chestReady(), '#chest'], ['speed', 'Тренажёр', plan.speed, '#speed']];
   const all = items.every(x => x[2]);
   app.innerHTML = `<div class="screen hub">
-    <div class="today-top">${mascotHTML(`${greet}, Лизок! ${U.pick(['Чем займёмся?', 'Готова к приключениям?', 'Я по тебе скучала!', 'Вместе мы станем отличницей!'])}`)}<div class="pill">⭐ ${bal()}</div></div>
-    <button class="continue" data-go="${st.go}"><span class="c-e">${st.e}</span><span class="c-body"><small>Продолжить</small><b>${st.title}</b><span>${st.sub}</span></span><span class="c-play">▶</span></button>
+    <header class="today-top">${Art.img(hr < 18 && hr >= 6 ? 'morning' : 'evening','panorama')}
+      <div class="greeting"><b>${greet},<br>Лизок!</b></div>
+      <span class="sky-friend">${mascotFace()}</span><div class="pill">⭐ ${bal()}</div></header>
+    <button class="continue" data-go="${st.go}"><span class="c-e">${Art.img(st.e === '✍️' ? 'russian' : st.e === '📝' ? 'math' : 'learn')}</span><span class="c-body"><small>Продолжить</small><b>${st.title}</b><span>${st.sub}</span></span><span class="c-play" aria-hidden="true"></span></button>
+    <div class="card plan"><h3>План на сегодня <small>${items.filter(x => x[2]).length} из 3</small></h3>
+      <div class="plan-row">${items.map(([e, t, done, go]) => `<button class="plan-i ${done ? 'done' : ''}" data-go="${go}"><span>${Art.img(e)}${done ? '<i aria-label="Выполнено">✓</i>' : ''}</span>${t}</button>`).join('')}</div>
+      <p class="muted center">${all ? 'Всё выполнено! Ты умничка 💖' : 'Сделай все три дела и получи +5 ⭐'}</p></div>
     ${typeof krHomeCard === 'function' ? krHomeCard() : ''}
-    <div class="card plan"><h3>План на сегодня ${all ? '✅' : ''}</h3>
-      <div class="plan-row">${items.map(([e, t, done, go]) => `<button class="plan-i ${done ? 'done' : ''}" data-go="${go}"><span>${done ? '✅' : e}</span>${t}</button>`).join('')}</div>
-      <p class="muted center">${all ? 'Всё выполнено! Ты умничка 💖' : 'Сделай все три дела — получишь +5 ⭐'}</p></div>
     ${prizeHTML()}
     <button class="streak-row" data-go="#calendar"><span>🔥 <b>${streak}</b> ${U.plural(streak, 'день', 'дня', 'дней')} подряд</span><span class="muted">Календарь ›</span></button>
     ${S.finesOn !== false ? `<p class="muted center miss-note">🗓️ Заходи каждый день: за пропущенный день из копилки улетает ${ECON.fine} ⭐</p>` : ''}
@@ -247,23 +249,23 @@ function hereTopic() {
   return TOPICS.find(t => t.id === S.current) || TOPICS.filter(t => !t.extra && !t.kr).find(t => t.lessons.some(l => !(S.lessons[l.id] || {}).runs)) || null;
 }
 function mapHTML(list, gold) {
-  const STEP = 132, X = [24, 50, 76, 50], here = hereTopic();
-  const pts = list.map((t, i) => [X[i % 4], 66 + i * STEP]), H = 66 + (list.length - 1) * STEP + 92;
+  const STEP = 158, X = [24, 50, 76, 50], here = hereTopic();
+  const pts = list.map((t, i) => [X[i % 4], 79 + i * STEP]), H = 79 + (list.length - 1) * STEP + 92;
   let d = `M ${pts[0][0]} ${pts[0][1]}`;
   for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; d += ` C ${x0} ${y0 + STEP / 2}, ${x1} ${y1 - STEP / 2}, ${x1} ${y1}`; }
   const nodes = list.map((t, i) => {
     const p = topicProgress(t), done = S.islandsDone.includes(t.id), isHere = here && here.id === t.id;
     return `<button class="mnode ${done ? 'done' : ''} ${isHere ? 'here' : ''} ${gold ? 'gold' : ''}" style="left:${pts[i][0]}%;top:${pts[i][1]}px" data-go="#topic/${t.id}">
       <span class="mn-e">${t.emoji}${done ? '<i class="mn-crown">👑</i>' : ''}</span><span class="mn-t">${t.title}</span><span class="mn-p">★ ${p.got}/${p.max}</span>
-      ${isHere ? `<span class="map-pinky ${pts[i][0] > 60 ? 'pl' : 'pr'}">${mascotFace()}</span>` : ''}${S.current === t.id ? '<span class="mn-pin">📌 в школе</span>' : ''}</button>`;
+      ${isHere ? `<span class="map-pinky ${pts[i][0] > 60 ? 'pl' : 'pr'}">${mascotFace()}</span>` : ''}${S.current === t.id ? `<span class="mn-pin ${pts[i][0] > 60 ? 'pl' : 'pr'}">в школе</span>` : ''}</button>`;
   }).join('');
-  return `<div class="map" style="height:${H}px"><svg class="map-path" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">
+  return `<div class="map" style="height:${H}px;background-image:url(&quot;${Art.src('islands')}&quot;)"><svg class="map-path" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">
     <path d="${d}" fill="none" stroke="${gold ? '#ffd43b' : '#ff9cc7'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 15" vector-effect="non-scaling-stroke"/></svg>${nodes}</div>`;
 }
 function learn() {
   const rv = reviewKeys().length;
-  app.innerHTML = `<div class="screen hub">${hubTop('🏝️ Учёба')}
-    <div class="learn-btns"><button class="mini-card" data-go="#exam"><span>📝</span>Контрольная</button>
+  app.innerHTML = `<div class="screen hub">${hubTop('Острова знаний')}
+    <div class="learn-btns"><button class="mini-card" data-go="#exam"><span>${Art.img('russian')}</span>Контрольная</button>
       <button class="mini-card" data-go="#review" ${rv ? '' : 'disabled'}><span>🩹</span>Ошибки${rv ? ` <em>${rv}</em>` : ''}</button></div>
     ${typeof krLearnBanner === 'function' ? krLearnBanner() : ''}
     ${mapHTML(TOPICS.filter(t => !t.extra && !t.kr), false)}
@@ -274,34 +276,34 @@ function learn() {
 }
 function games() {
   const cr = chestReady(), gs = gameStarsToday(), gm = S.gm || {};
-  app.innerHTML = `<div class="screen hub">${hubTop('🎮 Игры')}
+  app.innerHTML = `<div class="screen hub">${hubTop('Игры')}
     ${mascotHTML('Игры с математикой дают много звёзд. Игры для отдыха — чуть-чуть, зато весело!')}
-    <h2 class="sec g-sec">🧮 С математикой <small>много ⭐</small></h2>
+    <h2 class="sec g-sec">С математикой <small>много ⭐</small></h2>
     <div class="g-grid">
-      ${gcard('#chest', '🎁', 'Сундучок дня', cr ? 'Ждёт тебя сегодня!' : 'Открыт. Приходи завтра', cr ? '!' : '', 'gc1')}
-      ${gcard('#balloons', '🎈', 'Шарики', S.tokens ? `Игр в запасе: ${S.tokens}` : 'Пройди урок — откроется', S.tokens || '', 'gc2')}
-      ${gcard('#teach', '👩‍🏫', 'Проверь Пинки', 'Найди мои ошибки', '', 'gc3')}
-      ${gcard('#speed', '⚡', 'Тренажёр', '60 секунд на скорость', '', 'gc4')}
+      ${gcard('#chest', Art.img('chest'), 'Сундучок дня', cr ? 'Ждёт тебя сегодня!' : 'Открыт. Приходи завтра', cr ? '!' : '', 'gc1')}
+      ${gcard('#balloons', Art.img('balloons'), 'Шарики', S.tokens ? `Игр в запасе: ${S.tokens}` : 'Пройди урок — откроется', S.tokens || '', 'gc2')}
+      ${gcard('#teach', pinkyHTML(), 'Проверь Пинки', 'Найди мои ошибки', '', 'gc3')}
+      ${gcard('#speed', Art.img('speed'), 'Тренажёр', '60 секунд на скорость', '', 'gc4')}
     </div>
-    <h2 class="sec g-sec">🌈 Для отдыха <small>${gs < ECON.cap ? `⭐ сегодня: ${gs} из ${ECON.cap}` : 'все ⭐ на сегодня собраны'}</small></h2>
+    <h2 class="sec g-sec">Для отдыха <small>${gs < ECON.cap ? `⭐ сегодня: ${gs} из ${ECON.cap}` : 'все ⭐ на сегодня собраны'}</small></h2>
     <div class="cap-bar" aria-label="Звёзды из игр для отдыха сегодня">${Array.from({ length: ECON.cap }, (_, i) => `<i class="${i < gs ? 'on' : ''}" style="animation-delay:${(0.3 + i * 0.08).toFixed(2)}s">⭐</i>`).join('')}</div>
     <div class="g-grid">
       ${gcard('#blocks', '<span class="mb"><i></i><i></i><i></i><i></i></span>', 'Блоки', `Рекорд: ${U.fmt((gm.blocks || {}).best || 0)}`, '', 'gc9')}
-      ${gcard('#puzzles', '🧠', 'Головоломки', 'Тренируй логику', '', 'gc10')}
-      ${gcard('#jump', '<img class="m-img jp-ic" src="img/pinky.svg" alt="">', 'Прыжки Пинки', `Прыгай по облачкам всё выше! Рекорд: ${U.fmt((gm.jump || {}).best || 0)} м`, '', 'gc11 wide')}
+      ${gcard('#puzzles', Art.img('puzzles'), 'Головоломки', 'Тренируй логику', '', 'gc10')}
+      ${gcard('#jump', pinkyHTML(), 'Прыжки Пинки', `Прыгай по облачкам всё выше! Рекорд: ${U.fmt((gm.jump || {}).best || 0)} м`, '', 'gc11 wide')}
     </div>
     <p class="muted center">${gs < ECON.cap ? `Из игр для отдыха — не больше ${ECON.cap} ⭐ в день. Больше звёзд — за задания по математике!` : 'Играть можно и дальше — просто для удовольствия 💖'}</p>
     ${tabbar('games')}</div>`;
 }
 function pinkyHub() {
   const st = calcStreak();
-  app.innerHTML = `<div class="screen hub">${hubTop('🏠 Пинки')}
-    <button class="room-btn" data-go="#room">${roomScene()}<span class="room-cta">Нарядить и обставить ›</span></button>
+  app.innerHTML = `<div class="screen hub">${hubTop('В гостях у Пинки')}
+    <button class="room-btn" data-go="#room">${roomScene()}<span class="room-cta">Нарядить Пинки и украсить комнату ›</span></button>
     <div class="g-grid">
-      ${gcard('#stickers', '🎀', 'Наклейки', `${S.stickers.length} ${U.plural(S.stickers.length, 'наклейка', 'наклейки', 'наклеек')}`, '', 'gc5')}
-      ${gcard('#awards', '📜', 'Грамоты', S.awards.length ? `${S.awards.length} ${U.plural(S.awards.length, 'грамота', 'грамоты', 'грамот')}` : 'Пока нет — впереди!', '', 'gc6')}
-      ${gcard('#calendar', '📅', 'Календарь', `🔥 ${st} ${U.plural(st, 'день', 'дня', 'дней')} подряд`, '', 'gc7')}
-      ${gcard('#room', '🛍️', 'Магазин', `В копилке ⭐ ${bal()}`, '', 'gc8')}
+      ${gcard('#stickers', Art.img('bow'), 'Наклейки', `${S.stickers.length} ${U.plural(S.stickers.length, 'наклейка', 'наклейки', 'наклеек')}`, '', 'gc5')}
+      ${gcard('#awards', Art.img('awards'), 'Грамоты', S.awards.length ? `${S.awards.length} ${U.plural(S.awards.length, 'грамота', 'грамоты', 'грамот')}` : 'Пока нет — впереди!', '', 'gc6')}
+      ${gcard('#calendar', Art.img('calendar'), 'Календарь', `🔥 ${st} ${U.plural(st, 'день', 'дня', 'дней')} подряд`, '', 'gc7')}
+      ${gcard('#room', Art.img('store'), 'Магазин', `В копилке ⭐ ${bal()}`, '', 'gc8')}
     </div>
     <div class="home-foot">
       <button class="link" data-act="sound">${S.sound ? '🔔 Звук' : '🔕 Без звука'}</button>
@@ -894,7 +896,7 @@ function gate() {
   let code = '';
   const draw = (msg = '') => {
     app.innerHTML = `<div class="screen gate">
-      <div class="w-hero">🔐</div>
+      <div class="entry-sky">${Art.img('morning','panorama')}${pinkyHTML()}</div>
       <h1>Лизок и математика</h1>
       <p class="w-text">Введите код входа</p>
       <div class="pin">${[0, 1, 2, 3].map(i => `<i class="${i < code.length ? 'on' : ''}"></i>`).join('')}</div>
