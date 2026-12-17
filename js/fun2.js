@@ -57,7 +57,7 @@ function certImage(a) {
     const img = new Image();
     img.onload = () => { g.drawImage(img, 130, 1150, 130, 130); done(); };
     img.onerror = done;
-    img.src = 'img/pinky.svg';
+    img.src = Pinky.avatar(pinkyOutfit());
   });
 }
 function showCert(a) {
@@ -181,7 +181,7 @@ function teachRun() {
   const top = () => `<header class="top"><button class="icon-btn" data-go="#games" aria-label="Выйти">✕</button>
     <div class="pbar"><i style="width:${Math.round(100 * (i - 1) / TOTAL)}%"></i><span>Тетрадка ${i} / ${TOTAL}</span></div><div class="pill">⭐ ${bal()}</div></header>`;
   const draw = (fb = '') => {
-    const pinky = S.mascot === 'pinky' ? pinkyHTML('mini') : '<img class="m-img" src="img/pinky.svg" alt="">';
+    const pinky = pinkyHTML('mini');
     let body = '';
     if (stage === 'judge') body = `<div class="choices"><button class="choice ok-btn" data-j="1">✓ Верно</button><button class="choice no-btn" data-j="0">✗ Есть ошибка</button></div>`;
     else if (stage === 'fix') body = `<div class="ans-row"><div class="ans-box active">${input ? U.fmt(input) : '<span class="ph">?</span>'}</div>${cur.unit ? `<div class="ans-unit">${cur.unit}</div>` : ''}</div>
