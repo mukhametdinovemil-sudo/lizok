@@ -52,7 +52,7 @@ function showIntro(opt = {}) {
   const glows = COLORS.map(glow);
   const starS = glow('#e5dbff');
   const rocketS = sprite(110, 110, x => { x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '72px system-ui, sans-serif'; x.fillText('🚀', 55, 55); });
-  const pinkyImg = new Image(); pinkyImg.src = 'img/pinky.svg';
+  const pinkyImg = new Image(); pinkyImg.src = Pinky.avatar(pinkyOutfit());
   const lunaImg = new Image(); lunaImg.src = 'img/luna.svg';
 
   const cy = H * 0.4, text = introTextPoints(W, cy);
