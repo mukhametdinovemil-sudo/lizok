@@ -3,7 +3,18 @@
 // Подключается раньше app.js; использует S, app, save, header, toast, confetti, beep и др. из app.js во время вызова.
 
 const SHOP = [
-  // наряды: слоты head | face | neck | hand
+  // Новая коллекция. Платья сочетаются со всеми прежними украшениями.
+  { id: 'wreath', kind: 'wear', slot: 'head', e: '🌸', name: 'Венок сакуры', price: 45 },
+  { id: 'tutu', kind: 'wear', slot: 'dress', e: '🩰', name: 'Платье феи', price: 50 },
+  { id: 'hearts', kind: 'wear', slot: 'face', e: '💕', name: 'Очки-сердечки', price: 30 },
+  { id: 'beret', kind: 'wear', slot: 'head', e: '🌺', name: 'Берет', price: 25 },
+  { id: 'ice', kind: 'wear', slot: 'hand', e: '🍦', name: 'Мороженое', price: 15 },
+  { id: 'berry', kind: 'wear', slot: 'dress', e: '🍓', name: 'Клубничка', price: 35 },
+  { id: 'pendant', kind: 'wear', slot: 'neck', e: '🌙', name: 'Лунный кулон', price: 40 },
+  { id: 'bouquet', kind: 'wear', slot: 'hand', e: '💐', name: 'Букет', price: 30 },
+  { id: 'sailor', kind: 'wear', slot: 'dress', e: '⚓', name: 'Матроска', price: 25 },
+  { id: 'dungarees', kind: 'wear', slot: 'dress', e: '👖', name: 'Комбинезон', price: 40 },
+  // наряды: слоты head | face | neck | hand | dress
   { id: 'bow', kind: 'wear', slot: 'head', e: '🎀', name: 'Бантик', price: 15 },
   { id: 'flower', kind: 'wear', slot: 'head', e: '🌸', name: 'Цветочек', price: 20 },
   { id: 'phones', kind: 'wear', slot: 'head', e: '🎧', name: 'Наушники', price: 35 },
@@ -19,6 +30,18 @@ const SHOP = [
   { id: 'book', kind: 'wear', slot: 'hand', e: '📘', name: 'Учебник', price: 20 },
   { id: 'wand', kind: 'wear', slot: 'hand', e: '🪄', name: 'Волшебная палочка', price: 50 },
   // мебель: слоты ceil | wallL | wallR | floorL | floorR | rug
+  { id: 'sakura', kind: 'room', slot: 'floorR', e: '🌸', name: 'Сакура', price: 60 },
+  { id: 'chair', kind: 'room', slot: 'floorL', e: '🛋️', name: 'Кресло', price: 45 },
+  { id: 'mobile', kind: 'room', slot: 'ceil', e: '🌙', name: 'Лунный свет', price: 40 },
+  { id: 'bloomrug', kind: 'room', slot: 'rug', e: '🌺', name: 'Ковёр в цветах', price: 30 },
+  { id: 'photos', kind: 'room', slot: 'wallL', e: '📸', name: 'Фотографии', price: 20 },
+  { id: 'butterfly', kind: 'room', slot: 'wallR', e: '🦋', name: 'Бабочка', price: 20 },
+  { id: 'shelf', kind: 'room', slot: 'floorL', e: '📚', name: 'Книжный шкаф', price: 50 },
+  { id: 'fish', kind: 'room', slot: 'floorR', e: '🐠', name: 'Аквариум', price: 40 },
+  { id: 'bunny', kind: 'room', slot: 'floorR', e: '🐰', name: 'Зайчик', price: 30 },
+  { id: 'lantern', kind: 'room', slot: 'ceil', e: '🏮', name: 'Фонарик', price: 30 },
+  { id: 'moon', kind: 'room', slot: 'wallL', e: '🌙', name: 'Полумесяц', price: 30 },
+  { id: 'lagoon', kind: 'room', slot: 'rug', e: '🫧', name: 'Ковёр «Лагуна»', price: 25 },
   { id: 'lamp', kind: 'room', slot: 'ceil', e: '💡', name: 'Лампа', price: 15 },
   { id: 'disco', kind: 'room', slot: 'ceil', e: '🪩', name: 'Диско-шар', price: 60 },
   { id: 'pic', kind: 'room', slot: 'wallL', e: '🖼️', name: 'Картина', price: 25 },
@@ -36,6 +59,9 @@ const SHOP = [
   { id: 'w-lav', kind: 'wall', e: '💜', name: 'Лавандовые', price: 20, bg: 'linear-gradient(#efe4ff,#d0bfff)' },
   { id: 'w-mint', kind: 'wall', e: '💚', name: 'Мятные', price: 20, bg: 'linear-gradient(#e6fcf5,#b2f2bb)' },
   { id: 'w-sky', kind: 'wall', e: '💙', name: 'Небо', price: 30, bg: 'linear-gradient(#e7f5ff,#a5d8ff)' },
+  { id: 'w-blossom', kind: 'wall', e: '🌸', name: 'Лепестки', price: 35, bg: 'radial-gradient(ellipse 5px 8px at 22% 28%,#fff1eb 95%,transparent) 0 0/36px 46px, radial-gradient(ellipse 6px 4px at 84% 72%,#ffecef 95%,transparent) 0 0/36px 46px,linear-gradient(145deg,#ffb4ce,#ffcdb9)' },
+  { id: 'w-sunset', kind: 'wall', e: '🌇', name: 'Закат', price: 30, bg: 'linear-gradient(#aa97ed,#ffb3cf 42%,#ffe497 70%)' },
+  { id: 'w-ocean', kind: 'wall', e: '🫧', name: 'Пузырьки', price: 25, bg: 'radial-gradient(circle at 48% 60%,#ffffff33 0 6px,#ffffffa1 6px 7px,transparent 8px) 0 0/38px 35px,linear-gradient(#83cfef,#c1ffe5)' },
   { id: 'w-space', kind: 'wall', e: '🌌', name: 'Космос', price: 50, bg: 'radial-gradient(circle at 30% 20%,#7048e8,#2b1a5a)' },
 ];
 const ITEM = Object.fromEntries(SHOP.map(i => [i.id, i]));
@@ -43,12 +69,18 @@ const ITEM = Object.fromEntries(SHOP.map(i => [i.id, i]));
 const bal = () => Math.max(0, S.stars - S.spent - (S.fined || 0));
 
 // ═════════════ Пинки в нарядах ═════════════
-function pinkyHTML(cls = '') {
-  const eq = S.equip || {};
-  // в новогодний сезон — шапка, если на голове ничего не надето (newyear.js)
-  const hat = !(eq.head && ITEM[eq.head]) && typeof nyOn === 'function' && nyOn() ? '<img class="ny-hat" src="img/ny-hat.svg" alt="">' : '';
-  return `<div class="pinky ${cls}"><img src="img/pinky.svg" alt="Пинки">${hat}${['head', 'face', 'neck', 'hand']
-    .map(s => (eq[s] && ITEM[eq[s]] ? `<span class="acc acc-${s}">${ITEM[eq[s]].e}</span>` : '')).join('')}</div>`;
+function pinkyOutfit(equip = S.equip) {
+  const eq = {};
+  for (const slot of ['head', 'face', 'neck', 'dress', 'hand']) {
+    const it = ITEM[equip && equip[slot]];
+    if (it && it.kind === 'wear' && it.slot === slot) eq[slot] = it.id;
+  }
+  if (!eq.head && typeof nyOn === 'function' && nyOn()) eq.head = 'ny-hat';
+  return eq;
+}
+function pinkyHTML(cls = '', equip) {
+  const outfit = pinkyOutfit(equip);
+  return `<span class="pinky ${cls}" data-head="${outfit.head || ''}"><img alt="Пинки" draggable="false" src="${Pinky.avatar(outfit)}"></span>`;
 }
 
 // ═════════════ Общие анимации ═════════════
@@ -71,7 +103,7 @@ function overlay(html, ms, cb) {
 }
 function rocketTo(t) {
   overlay(`<div class="sky"><i class="st s1">✦</i><i class="st s2">✦</i><i class="st s3">✦</i>
-    <div class="rocket"><span class="rk">🚀</span><img src="img/pinky.svg" alt=""></div>
+    <div class="rocket"><span class="rk">🚀</span><img src="${Pinky.avatar(pinkyOutfit())}" alt=""></div>
     <div class="ov-text">Летим на остров<br><b>«${t.title}»</b> ${t.emoji}</div></div>`, 2300);
 }
 function celebrate(emoji, title, sub) {
@@ -108,50 +140,139 @@ function toggleIt(it) {
   else if (it.kind === 'room') S.room[it.slot] = S.room[it.slot] === it.id ? null : it.id;
   else S.wall = it.id;
 }
-function roomScene() {
-  const wall = ITEM[S.wall] || ITEM['w-pink'];
+function roomScene(preview) {
+  // Примерка не трогает сохранённые вещи даже при уходе с экрана.
+  const wall = preview && preview.kind === 'wall' ? preview : ITEM[S.wall] || ITEM['w-pink'];
+  const outfit = preview && preview.kind === 'wear' ? {...S.equip, [preview.slot]: preview.id} : S.equip;
+  const decor = preview && preview.kind === 'room' ? {...S.room, [preview.slot]: preview.id} : S.room;
   const spot = slot => {
-    const it = ITEM[S.room[slot]];
-    if (!it) return '';
-    return slot === 'rug' ? '<div class="rug ri-rug"></div>' : `<span class="ri ri-${slot}">${it.e}</span>`;
+    const it = ITEM[decor[slot]];
+    if (!it || it.slot !== slot || it.kind !== 'room') return '';
+    return `<span class="ri ri-${slot}" data-decor="${it.id}">${Art.img(it.id)}</span>`;
   };
-  return `<div class="room" style="background:${wall.bg}"><div class="floor"></div>
-    ${['rug', 'ceil', 'wallL', 'wallR', 'floorL', 'floorR'].map(spot).join('')}${pinkyHTML('big')}</div>`;
+  const petals = decor.floorR === 'sakura' ? `<span class="petals" aria-hidden="true">${Art.times(7,i=>`<i style="left:${72+i*3.6}%;animation-delay:-${(i*1.7).toFixed(1)}s"></i>`)}</span>` : '';
+  return `<div class="room" style="background:${wall.bg}">
+    ${Art.img('studio','studio')}${['rug','ceil','wallL','wallR','floorL','floorR'].map(spot).join('')}
+    <i class="floor-shadow"></i>${pinkyHTML('big',outfit)}${petals}</div>`;
 }
-let roomTab = 'wear';
-function room() {
-  const draw = popSel => {
-    // новогодние вещи (newyear.js): в сезон — своя вкладка; купленные остаются и в обычных вкладках
-    const nyTab = typeof nyOn === 'function' && nyOn(), tabs = [['wear', '👗 Наряды'], ['room', '🛋️ Мебель'], ['wall', '🎨 Обои']];
-    if (nyTab) tabs.push(['ny', '🎄 Праздник']);
-    if (roomTab === 'ny' && !nyTab) roomTab = 'wear';
-    const list = roomTab === 'ny' ? SHOP.filter(i => i.ny) : SHOP.filter(i => i.kind === roomTab && (!i.ny || ownedIt(i)));
-    app.innerHTML = `<div class="screen">${header('🏠 Комната Пинки', '#pinky')}
-      ${roomScene()}
-      <div class="bank">В копилке: <b>⭐ ${bal()}</b></div>
-      <div class="tabs ${nyTab ? 'four' : ''}">${tabs.map(([k, t]) => `<button class="tab ${k === roomTab ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('')}</div>
-      <div class="shop">${list.map(it => {
-        const own = ownedIt(it), on = isOn(it);
-        const lab = on ? (it.kind === 'wall' ? '✓ сейчас' : '✓ снять') : own ? (it.kind === 'wear' ? 'надеть' : it.kind === 'room' ? 'поставить' : 'выбрать') : '⭐ ' + it.price;
-        return `<button class="item ${own ? 'own' : ''} ${on ? 'on' : ''} ${!own && it.price > bal() ? 'dear' : ''}" data-item="${it.id}"><span class="ie">${it.e}</span><b>${it.name}</b><small>${lab}</small></button>`;
-      }).join('')}</div></div>`;
-    if (popSel) { const el = app.querySelector(popSel); if (el) el.classList.add('pop'); }
+// Режим просмотра показывает и текущую бесплатную примерку. Крупный план двигается пальцем.
+function admireRoom(preview) {
+  const view = document.createElement('dialog');
+  view.className = 'room-view';
+  view.setAttribute('aria-label', 'Комната Пинки');
+  view.innerHTML = `<div class="look-frame"><div class="look-picture">${roomScene(preview)}</div></div>
+    <div class="look-buttons"><button data-zoom>Увеличить</button><button data-close>Назад</button></div>`;
+  app.appendChild(view);
+  const frame = view.querySelector('.look-frame');
+  if (view.showModal) view.showModal();
+  else view.setAttribute('open','');
+  view.onclose = () => view.remove();
+  view.onclick = ev => {
+    if (ev.target.closest('[data-zoom]')) {
+      const zoom = frame.classList.toggle('zoom');
+      frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2;
+      frame.scrollTop = (frame.scrollHeight - frame.clientHeight) / 2;
+      view.querySelector('[data-zoom]').textContent = zoom ? 'Вся комната' : 'Увеличить';
+    } else if (ev.target === view || ev.target.closest('[data-close]')) {
+      if (view.close) view.close();
+      else view.remove();
+    }
   };
-  draw();
-  app.onclick = e => {
-    const tb = e.target.closest('[data-tab]');
-    if (tb) { roomTab = tb.dataset.tab; draw(); return; }
-    const b = e.target.closest('[data-item]');
-    if (!b) return;
-    const it = ITEM[b.dataset.item];
-    const sel = it.kind === 'wear' ? `.acc-${it.slot}` : it.kind === 'room' ? `.ri-${it.slot}` : '.room';
-    if (ownedIt(it)) { toggleIt(it); save(); draw(isOn(it) ? sel : null); return; }
-    if (bal() < it.price) { toast(`Нужно ещё ${it.price - bal()} ⭐ — реши пару заданий!`); return; }
-    S.spent += it.price; S.owned.push(it.id);
-    if (!isOn(it)) toggleIt(it);
-    save(); beep(true);
-    draw(sel);
-    toast(`${it.e} ${it.name} — теперь у Пинки!`);
+}
+
+let roomTab = 'wear';
+const shopGroups = {
+  wear: [['head','На голову'],['dress','Одежда'],['face','Очки'],['neck','На шею'],['hand','В лапку']],
+  room: [['floorL','На пол слева'],['floorR','На пол справа'],['wallL','На стену слева'],['wallR','На стену справа'],['ceil','Свет'],['rug','Ковры']],
+};
+function room(target) {
+  const winter = typeof nyOn === 'function' && nyOn();
+  const tabs = [['wear','Наряды'], ['room','Декор'], ['wall','Обои']];
+  if (winter) tabs.push(['ny','Праздник']);
+  if (target === 'sakura') roomTab = 'room';
+  if (roomTab === 'ny' && !winter) roomTab = 'wear';
+  let preview = target === 'sakura' && !ownedIt(ITEM.sakura) ? ITEM.sakura : null;
+  let filter = '';
+  app.innerHTML = `<div class="screen boutique"><div class="shop-top">
+    ${header('Комната Пинки', '#pinky')}
+    <div class="fitting"></div><div class="offer" aria-live="polite"></div>
+    <div class="tabs ${winter ? 'four' : ''}">${tabs.map(([id, title])=>`<button class="tab" data-tab="${id}">${title}</button>`).join('')}</div>
+    </div><div class="filters"></div><div class="shop"></div></div>`;
+  const grid = app.querySelector('.shop'), filters = app.querySelector('.filters');
+  const drawScene = () => {
+    app.querySelector('.fitting').innerHTML = roomScene(preview)
+      + '<button class="expand-room" aria-label="Рассмотреть комнату" data-look><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>';
+    app.querySelector('.pill').textContent = '⭐ ' + bal();
+    let info = filter === 'mine' ? 'Выбери вещь из своей коллекции' : roomTab === 'wear' ? 'Нажми на вещь, чтобы её примерить' : 'Нажми, чтобы посмотреть в комнате';
+    if (preview) {
+      const diff = preview.price - bal();
+      info = `<button class="cancel" data-cancel aria-label="Отменить примерку">×</button><b>${preview.name}</b>`
+        + (diff > 0 ? `<span>Не хватает ${diff} ⭐</span>` : `<button class="buy" data-buy="${preview.id}">Купить за ${preview.price} ⭐</button>`);
+    }
+    app.querySelector('.offer').innerHTML = info;
+    grid.querySelectorAll('.item').forEach(el => el.classList.toggle('trying', !!preview && preview.id === el.dataset.item));
+  };
+  function drawList() {
+    const all = SHOP.filter(it => roomTab === 'ny' ? it.ny : it.kind === roomTab && (!it.ny || ownedIt(it)));
+    const list = all.filter(it => !filter || (filter === 'mine' ? ownedIt(it) : it.slot === filter));
+    app.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.classList.toggle('on', btn.dataset.tab === roomTab);
+      btn.setAttribute('aria-pressed', btn.dataset.tab === roomTab);
+    });
+    const groups = shopGroups[roomTab];
+    const choose = groups ? `<label class="pick-area"><select aria-label="Показать вещи по месту">
+      <option value="">${roomTab === 'wear' ? 'Вид наряда' : 'Место в комнате'}</option>
+      ${groups.map(([key,title])=>`<option value="${key}" ${filter===key?'selected':''}>${title}</option>`).join('')}
+      </select></label>` : '';
+    filters.innerHTML = `<button data-filter="" aria-pressed="${!filter}">Все</button>
+      <button data-filter="mine" aria-pressed="${filter==='mine'}">Мои</button>${choose}`;
+    grid.innerHTML = list.length ? list.map(it => {
+      const own = ownedIt(it), on = isOn(it);
+      const lab = on ? (it.kind === 'wall' ? '✓ Выбрано' : '✓ Снять') : own ? (it.kind === 'wear' ? 'Надеть' : it.kind === 'room' ? 'Поставить' : 'Выбрать') : `⭐ ${it.price}`;
+      const icon = it.kind === 'wall' ? `<i class="sample" style="background:${it.bg}"></i>` : Art.img(it.id);
+      return `<button class="item ${own?'own':''} ${on?'on':''}" data-item="${it.id}" aria-label="${it.name}, ${own?lab:'примерить, '+it.price+' ⭐'}">
+        <span class="ie">${icon}</span><b>${it.name}</b><small>${lab}</small></button>`;
+    }).join('') : '<p class="empty-shop">Здесь появятся твои покупки и подарки.</p>';
+    drawScene();
+  }
+  drawList();
+  function showGroup(key) {
+    filter = key;
+    preview = null;
+    drawList();
+    window.scrollTo(0,0);
+  }
+  filters.onchange = ev => showGroup(ev.target.value);
+  app.onclick = ev => {
+    const btn = ev.target.closest('button');
+    if (!btn) return;
+    const d = btn.dataset;
+    if (d.look !== undefined) { admireRoom(preview); return; }
+    if (d.tab || d.filter !== undefined) {
+      if (d.tab) roomTab = d.tab;
+      showGroup(d.filter || '');
+    } else if (d.cancel !== undefined) {
+      preview = null;
+      drawScene();
+    } else if (d.buy) {
+      if (!preview || d.buy !== preview.id || ownedIt(preview) || bal() < preview.price) return;
+      const bought = preview;
+      S.spent += bought.price;
+      S.owned.push(bought.id);
+      if (!isOn(bought)) toggleIt(bought);
+      preview = null;
+      save(); drawList(); beep(true);
+      toast(`${bought.e} ${bought.name} — теперь у Пинки!`);
+    } else if (d.item) {
+      const it = ITEM[d.item];
+      if (ownedIt(it)) {
+        preview = null;
+        toggleIt(it); save(); drawList();
+      } else {
+        preview = preview === it ? null : it;
+        drawScene();
+      }
+    }
   };
 }
 
